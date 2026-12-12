@@ -4,9 +4,9 @@ pipeline{
 
     environment{
      VENV_PATH = ".venv"
-     PYTHONPATH= "."
+     PYTHONPATH = '.'
     }
-    stages{
+    
     stages{
         stage('Clone the code'){
             steps{
