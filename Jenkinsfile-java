@@ -1,0 +1,61 @@
+pipeline {
+
+agent any 
+
+// any == Current Jenkins Server
+
+tools{
+    maven 'mymaven'
+    // here mymaven is the name of the maven tool configured in Jenkins
+}
+
+stages{
+    stage('Checkout the code'){
+        steps{
+            git 'https://github.com/Sonal0409/DevOpsCodeDemo.git'
+
+            // git branch: 'dev', url: ''
+        }
+    }
+    stage('Compile Code'){
+        steps{
+            sh 'mvn compile'
+        }
+    }
+
+    stage('Review the Code'){
+        steps{
+            sh 'mvn pmd:pmd'
+        }
+        post{
+            success{
+                recordIssues sourceCodeRetention: 'LAST_BUILD', tools: [pmdParser(pattern: '**/pmd.xml')]
+            }
+        }
+    }
+
+    stage('Run Unit Tests'){
+        steps{
+            sh 'mvn test'
+        }
+        post{
+            always{
+                junit '**/target/surefire-reports/*.xml'
+            }
+        }
+    }
+
+    stage('Build the code'){
+        steps{
+            sh 'mvn package'
+        }
+    }
+}
+
+    }
+
+
+
+
+
+
